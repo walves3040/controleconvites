@@ -72,6 +72,18 @@ ul.list{list-style:none;margin:0;padding:0;display:grid;gap:10px}
 .pill{border-radius:999px;padding:1px 10px;font-size:13px;font-weight:600;color:var(--ink)}
 .pA{background:var(--tA)}.pB{background:var(--tB)}.pC{background:var(--tC)}
 .tag{font-size:14px;font-weight:500}
+.edit{border:1px solid var(--line);background:var(--soft);border-radius:999px;padding:4px 12px;min-height:34px;font-size:14px;color:var(--ink)}
+.edit:hover{border-color:var(--gold)}
+.obs{margin-top:6px;font-size:15px;color:var(--ink);background:color-mix(in srgb,var(--gold) 12%,transparent);border-left:3px solid var(--gold);border-radius:6px;padding:4px 10px;font-style:italic;overflow-wrap:anywhere}
+.fld{display:block;font-size:15px;font-weight:600;margin:14px 0 6px}
+.inp{width:100%;border:2px solid var(--line);border-radius:12px;background:var(--bg);padding:10px 12px;font-size:18px;min-height:52px}
+.inp:focus{border-color:var(--gold);outline:none}
+textarea.inp{min-height:96px;font-size:17px;resize:vertical}
+.tsel{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.tsel button{border:2px solid var(--line);background:var(--paper);border-radius:12px;min-height:50px;font-size:17px;font-weight:600}
+.tsel button[aria-pressed=true]{background:var(--wine);border-color:var(--wine);color:var(--paper)}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.save{width:100%;margin-top:18px;min-height:56px;font-size:18px;justify-content:center;text-align:center}
 .t-extra{color:var(--grn)}.t-menos{color:var(--gold)}.t-zero{color:var(--red)}
 .qty{display:flex;align-items:center;gap:6px;padding-left:14px;border-left:2px dashed var(--line)}
 .qty button{width:54px;height:54px;border-radius:50%;border:2px solid var(--line);background:var(--soft);font-size:30px;line-height:1;font-weight:500;display:grid;place-items:center}
@@ -155,6 +167,21 @@ textarea{width:100%;min-height:80px;border:1px solid var(--line);border-radius:1
  <div class="acts" style="margin-top:8px"><label class="btn ghost">Escolher arquivo<input type="file" id="file" accept=".json,application/json" hidden></label><button class="btn" id="doRest">Restaurar</button></div>
  <p class="msg" id="restMsg"></p>
 </div></dialog>
+<dialog id="dlgEd"><form class="inv" id="fEd">
+ <button type="button" class="x" id="edX" aria-label="Fechar">×</button>
+ <h3 id="edT">Editar aluno</h3>
+ <label class="fld" for="edObs">Comentário</label>
+ <textarea class="inp" id="edObs" maxlength="300" placeholder="Ex.: não vai à formatura; passou 2 convites para a prima…"></textarea>
+ <label class="fld" for="edNome">Nome do aluno</label>
+ <input class="inp" id="edNome" maxlength="120" autocomplete="off">
+ <span class="fld">Turma</span>
+ <div class="tsel" id="edTurma"><button type="button" data-t="3ª A">3ª A</button><button type="button" data-t="3ª B">3ª B</button><button type="button" data-t="3ª C">3ª C</button></div>
+ <div class="two"><div><label class="fld" for="edNum">Nº de chamada</label><input class="inp" id="edNum" inputmode="numeric" maxlength="3"></div>
+ <div><label class="fld" for="edDir">Convites de direito</label><input class="inp" id="edDir" inputmode="numeric" maxlength="2"></div></div>
+ <p class="msg bad" id="edMsg"></p>
+ <button class="btn save" id="edSave">Salvar alterações</button>
+ <button type="button" class="btn ghost save" id="edCancel" style="margin-top:8px">Cancelar</button>
+</form></dialog>
 <div class="toast" id="toast" role="status"><span id="tMsg"></span><button id="tUndo">Desfazer</button></div>
 
 <script src="config.js"></script>
@@ -199,7 +226,7 @@ function renderList(){
  if(!r.length){$('#count').textContent='';$('#list').innerHTML=`<li class="hint"><b>Nenhum aluno com “${esc(q)}”</b>Confira a escrita ou digite só um pedaço do nome ou do sobrenome.</li>`;return}
  const soma=r.reduce((s,a)=>s+a.qtd,0);
  $('#count').innerHTML=`<b>${r.length}</b> ${r.length===1?'aluno':'alunos'} · <b>${soma}</b> convites`;
- $('#list').innerHTML=r.map(a=>{const[s,c]=sit(a);return`<li class="stub${a.id===flashId?' flash':''}" data-id="${esc(a.id)}"><div><div class="nm">${hi(a.nome)}</div><div class="meta"><span class="pill ${pcls(a.turma)}">${esc(a.turma)}</span>${s?`<span class="tag ${c}">${s}</span>`:''}</div></div>
+ $('#list').innerHTML=r.map(a=>{const[s,c]=sit(a);return`<li class="stub${a.id===flashId?' flash':''}" data-id="${esc(a.id)}"><div><div class="nm">${hi(a.nome)}</div><div class="meta"><span class="pill ${pcls(a.turma)}">${esc(a.turma)}</span>${s?`<span class="tag ${c}">${s}</span>`:''}<button class="edit" data-edit aria-label="Editar ou comentar ${esc(a.nome)}">✎ Editar</button></div>${a.obs?`<div class="obs">${esc(a.obs)}</div>`:''}</div>
  <div class="qty"><button data-d="-1" aria-label="Tirar um convite de ${esc(a.nome)}" ${canWrite&&a.qtd>0?'':'disabled'}>−</button><div class="num"><input data-q inputmode="numeric" value="${a.qtd}" aria-label="Convites de ${esc(a.nome)}" ${canWrite?'':'readonly'}><span>${a.qtd===1?'convite':'convites'}</span></div><button class="mais" data-d="1" aria-label="Dar mais um convite para ${esc(a.nome)}" ${canWrite?'':'disabled'}>+</button></div></li>`}).join('');
  flashId=null;
 }
@@ -213,6 +240,8 @@ function withTimeout(p){return Promise.race([p,new Promise((_,r)=>setTimeout(()=
 async function addHist(h){h.ts=new Date().toISOString();h.uid=uid||null;
  if(!db){h.id='l'+Date.now();hist.unshift(h);hist=hist.slice(0,300);save();return}
  try{await withTimeout(db.ref('convites/historico').push(h))}catch(e){console.warn(e)}}
+async function writeInfo(id,f){const a=alunos.get(id);if(!db){Object.assign(a,f);save();return}
+ await withTimeout(db.ref('convites/alunos/'+id).update({...f,em:new Date().toISOString()}))}
 function erro(e){toast(e?.code==='PERMISSION_DENIED'||/permission/i.test(e?.message||'')?'Você não tem permissão para alterar.':'Não foi possível salvar. Verifique a internet e tente de novo.');if(e?.code==='invalid_argument'){canWrite=false;$('#ro').style.display='block'}render()}
 
 function ajustar(id,novo,obs){
@@ -237,6 +266,30 @@ function toast(m,fn){$('#tMsg').textContent=m;undoFn=fn||null;$('#tUndo').hidden
 $('#tUndo').onclick=()=>{$('#toast').classList.remove('on');const f=undoFn;undoFn=null;f&&f()};
 
 /* ---------- eventos ---------- */
+/* ---------- editar aluno ---------- */
+const dEd=$('#dlgEd');let edId=null,edTurma='';
+function abrirEd(id){const a=alunos.get(id);if(!a)return;if(!canWrite){toast('Você pode consultar, mas não alterar.');return}
+ edId=id;edTurma=a.turma;$('#edT').textContent=a.nome;$('#edObs').value=a.obs||'';$('#edNome').value=a.nome;$('#edNum').value=a.num||'';$('#edDir').value=a.direito??4;$('#edMsg').textContent='';
+ marcaTurma();dEd.showModal();setTimeout(()=>$('#edObs').focus(),60)}
+function marcaTurma(){$('#edTurma').querySelectorAll('[data-t]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===edTurma))}
+$('#edTurma').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(b){edTurma=b.dataset.t;marcaTurma()}});
+$('#edX').onclick=$('#edCancel').onclick=()=>dEd.close();
+dEd.addEventListener('click',e=>{if(e.target===dEd)dEd.close()});
+$('#fEd').addEventListener('submit',async e=>{e.preventDefault();const a=alunos.get(edId);if(!a)return;
+ const nome=$('#edNome').value.replace(/\s+/g,' ').trim().toUpperCase(),num=parseInt($('#edNum').value,10),dir=parseInt($('#edDir').value,10),obs=$('#edObs').value.trim().slice(0,300);
+ if(nome.length<3){$('#edMsg').textContent='Escreva o nome do aluno.';return}
+ if(!(num>=0&&num<1000)){$('#edMsg').textContent='O número de chamada precisa ser um número.';return}
+ if(!(dir>=0&&dir<100)){$('#edMsg').textContent='Os convites de direito precisam ser um número (normalmente 4).';return}
+ const f={},mud=[];
+ if(nome!==a.nome){f.nome=nome;mud.push('nome')}if(edTurma!==a.turma){f.turma=edTurma;mud.push('turma '+edTurma)}
+ if(num!==a.num){f.num=num;mud.push('nº '+num)}if(dir!==(a.direito??4)){f.direito=dir;mud.push('direito '+dir)}
+ if(obs!==(a.obs||'')){f.obs=obs;mud.push(obs?'comentário':'comentário apagado')}
+ if(!mud.length){dEd.close();return}
+ const antes={...a};Object.assign(a,f);dEd.close();flashId=edId;setStatus('load','Salvando…');render();
+ try{await writeInfo(edId,f);await addHist({tipo:'edicao',alunoId:edId,nome:a.nome,desc:mud.join(', ')+(obs&&f.obs!==undefined?': “'+obs+'”':'')});toast(`Salvo: ${primeiro(a.nome)} atualizado`)}
+ catch(err){Object.assign(a,antes);erro(err)}
+ okStatus();render()});
+$('#list').addEventListener('click',e=>{const ed=e.target.closest('[data-edit]');if(ed){abrirEd(ed.closest('[data-id]').dataset.id);return}});
 $('#list').addEventListener('click',e=>{const d=e.target.closest('[data-d]');if(!d)return;const id=d.closest('[data-id]').dataset.id;ajustar(id,alunos.get(id).qtd+ +d.dataset.d)});
 $('#list').addEventListener('change',e=>{if(e.target.matches('[data-q]'))ajustar(e.target.closest('[data-id]').dataset.id,e.target.value)});
 $('#list').addEventListener('keydown',e=>{if(e.target.matches('[data-q]')&&e.key==='Enter')e.target.blur()});
@@ -260,7 +313,7 @@ $('#turmas').addEventListener('click',e=>{const b=e.target.closest('[data-t]');i
 /* ---------- histórico e backup (discretos) ---------- */
 const dlg=$('#dlg');
 function histItem(h){
- const t=h.tipo==='repasse'?`${esc(h.deNome)} → ${esc(h.paraNome)}: ${esc(h.qtd)}`:h.tipo==='restauracao'?`Backup restaurado (${esc(h.n)} alunos)`:`<b>${esc(h.nome)}</b>: de ${esc(h.de)} para ${esc(h.para)}${h.obs?' ('+esc(h.obs)+')':''}`;
+ const t=h.tipo==='edicao'?`<b>${esc(h.nome)}</b>: ${esc(h.desc)}`:h.tipo==='repasse'?`${esc(h.deNome)} → ${esc(h.paraNome)}: ${esc(h.qtd)}`:h.tipo==='restauracao'?`Backup restaurado (${esc(h.n)} alunos)`:`<b>${esc(h.nome)}</b>: de ${esc(h.de)} para ${esc(h.para)}${h.obs?' ('+esc(h.obs)+')':''}`;
  const by=h.uid&&names[h.uid]?`<span class="by">por ${esc(names[h.uid])}</span>`:'';
  return`<li><time>${fmt(h.ts)}</time><span>${t}</span>${by}</li>`}
 function renderDlg(){
@@ -275,7 +328,7 @@ $('#fechar').onclick=()=>dlg.close();
 dlg.addEventListener('click',e=>{if(e.target===dlg)dlg.close()});
 async function copiar(txt,ok){const m=$('#cpMsg');try{await navigator.clipboard.writeText(txt);m.className='msg';m.textContent=ok}catch(e){$('#rest').value=txt;m.className='msg';m.textContent='Não deu para copiar sozinho: o conteúdo foi colocado na caixa abaixo. Selecione e copie.'}}
 $('#cpTab').onclick=()=>{const r=[...alunos.values()].sort((x,y)=>x.turma.localeCompare(y.turma)||x.num-y.num);copiar('Aluno\tTurma\tNº\tConvites\n'+r.map(a=>[a.nome,a.turma,a.num,a.qtd].join('\t')).join('\n'),'Tabela copiada. Cole no Excel com Ctrl+V.')};
-$('#cpJson').onclick=()=>copiar(JSON.stringify({app:'convites-formatura',versao:2,em:new Date().toISOString(),alunos:[...alunos.values()].map(({id,nome,turma,num,qtd,direito})=>({id,nome,turma,num,qtd,direito})),historico:hist.slice(0,300)}),'Backup copiado. Guarde num documento ou arquivo .json.');
+$('#cpJson').onclick=()=>copiar(JSON.stringify({app:'convites-formatura',versao:2,em:new Date().toISOString(),alunos:[...alunos.values()].map(({id,nome,turma,num,qtd,direito,obs})=>({id,nome,turma,num,qtd,direito,obs:obs||''})),historico:hist.slice(0,300)}),'Backup copiado. Guarde num documento ou arquivo .json.');
 $('#file').onchange=async e=>{const f=e.target.files[0];if(f)$('#rest').value=await f.text()};
 let restArm=false;
 $('#doRest').onclick=async()=>{const m=$('#restMsg');m.className='msg bad';
@@ -285,13 +338,13 @@ $('#doRest').onclick=async()=>{const m=$('#restMsg');m.className='msg bad';
  if(!canWrite){m.textContent='Seu acesso é só de leitura.';return}
  if(!restArm){restArm=true;m.textContent=`Isso vai substituir os saldos de ${L.length} alunos. Toque em “Restaurar” de novo para confirmar.`;setTimeout(()=>restArm=false,8000);return}
  restArm=false;m.className='msg';let i=0;
- for(const a of L){const doc={nome:String(a.nome).slice(0,120),turma:String(a.turma||'').slice(0,10),num:+a.num||0,qtd:Math.max(0,Math.min(99,Math.round(+a.qtd))),direito:+a.direito||4};
+ for(const a of L){const doc={nome:String(a.nome).slice(0,120),turma:String(a.turma||'').slice(0,10),num:+a.num||0,qtd:Math.max(0,Math.min(99,Math.round(+a.qtd))),direito:Number.isFinite(+a.direito)?+a.direito:4,obs:String(a.obs||'').slice(0,300)};
   try{if(db)await withTimeout(db.ref('convites/alunos/'+a.id).set(doc));else alunos.set(a.id,{id:a.id,...doc})}catch(e){m.className='msg bad';m.textContent='Parou no aluno '+(i+1)+'. Tente de novo.';return}
   i++;m.textContent=`Restaurando… ${i} de ${L.length}`}
  await addHist({tipo:'restauracao',n:L.length});save();render();m.textContent=`Pronto: ${L.length} alunos restaurados.`};
 
 /* ---------- inicialização ---------- */
-const lerDoc=(id,x)=>({id,nome:String(x?.nome||''),turma:String(x?.turma||''),num:+x?.num||0,qtd:+x?.qtd||0,direito:+x?.direito||4});
+const lerDoc=(id,x)=>({id,nome:String(x?.nome||''),turma:String(x?.turma||''),num:+x?.num||0,qtd:+x?.qtd||0,direito:Number.isFinite(+x?.direito)?+x.direito:4,obs:String(x?.obs||'')});
 function carregarScript(src){return new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=no;document.head.appendChild(s)})}
 loadCache();
 const cfg=window.FIREBASE_CONFIG;

@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Convites de Formatura</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Pinyon+Script&family=Jost:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: formal e acolhedor como um convite impresso; para quem não tem prática com telas: uma coisa por vez, letras grandes.
+   IDEA: o convite de formatura — papel marfim, moldura dourada, faixa bordô; cada aluno é um canhoto com seu número de convites.
+   PICTURE: a busca grande e os botões de turma no topo; abaixo, canhotos com − número + bem grandes.
+   COLOUR and TYPE: bordô dominante, marfim de apoio, dourado-foil de acento; Cormorant Garamond + Pinyon Script no título, Jost na interface.
+   LAYOUT: faixa-convite curta, busca, turmas, lista; opções técnicas escondidas num link discreto no rodapé. */
+:root{color-scheme:light dark;
+--bg:light-dark(#f4ede0,#150b10);--paper:light-dark(#fffdf8,#20121a);--ink:light-dark(#2b1219,#f4eadd);--mut:light-dark(#7b6469,#b8a59f);
+--wine:light-dark(#6b1f35,#e9a7b8);--band:light-dark(#5e1a2e,#3b1020);--gold:light-dark(#9c7629,#d9b867);--line:light-dark(#e5d7bf,#3a2530);
+--soft:light-dark(#f6ecdd,#2c1922);--red:light-dark(#b3261e,#ff8a80);--grn:light-dark(#2e6b3a,#8fd19e);
+--tA:light-dark(#dde7f6,#22324d);--tB:light-dark(#dcefe0,#1f3a28);--tC:light-dark(#f8e3cf,#4a2f18);
+--foil:linear-gradient(120deg,#8a6a22,#e6cc7f 38%,#a8822f 55%,#f3e1a3 76%,#8a6a22)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Jost,system-ui,sans-serif;overflow-x:clip}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.wrap{max-width:820px;margin:0 auto;padding-inline:max(4vw,14px)}
+header{background:var(--band);color:#f6ecdc;padding:18px 0 22px}
+.frame{position:relative;border:1px solid #c9a75a;padding:14px 16px;text-align:center}
+.frame::before{content:"";position:absolute;inset:5px;border:1px solid rgba(214,182,105,.5);pointer-events:none}
+.school{font-size:14px;color:#e7d3a8}
+.script{font:clamp(34px,6vw,48px)/1.05 "Pinyon Script",cursive;background:var(--foil);-webkit-background-clip:text;background-clip:text;color:transparent;margin:4px 0 0}
+h1{font:600 clamp(26px,4.5vw,36px)/1.05 "Cormorant Garamond",Georgia,serif;margin:0}
+.status{display:inline-flex;align-items:center;gap:8px;margin-top:8px;font-size:14px;color:#ead9b6}
+.dot{width:10px;height:10px;border-radius:50%;background:#d9b867}
+.dot.ok{background:#8fd19e}.dot.warn{background:#f2b45a}.dot.err{background:#ff8a80}.dot.load{animation:pulse 1.2s infinite}
+@keyframes pulse{50%{opacity:.3}}
+.top{background:var(--bg);padding:18px 0 12px;border-bottom:1px solid var(--line)}
+.ask{display:flex;align-items:center;gap:8px;font:600 24px/1.2 "Cormorant Garamond",Georgia,serif;margin:0 0 10px;color:var(--wine);cursor:text}
+.ask svg{width:24px;height:24px;flex:none}
+.search{display:flex;align-items:center;gap:10px;background:var(--paper);border:3px solid var(--gold);border-radius:16px;padding:6px 6px 6px 16px;min-height:72px;cursor:text;transition:border-color .2s,box-shadow .2s}
+.search.idle{animation:glow 2.4s ease-in-out infinite}
+@keyframes glow{50%{box-shadow:0 0 0 6px color-mix(in srgb,var(--gold) 28%,transparent)}}
+.search:focus-within{border-color:var(--wine);box-shadow:0 0 0 5px color-mix(in srgb,var(--wine) 18%,transparent);animation:none}
+.search>svg{width:28px;height:28px;flex:none;color:var(--gold)}
+.search input{flex:1;border:0;background:transparent;font-size:22px;font-weight:500;padding:12px 0;outline:none;letter-spacing:.01em}
+.search input::placeholder{color:var(--mut);font-weight:400}
+.clr{border:0;background:var(--soft);border-radius:12px;padding:0 14px;min-height:52px;font-size:16px;display:none;white-space:nowrap}
+.go{border:0;background:var(--wine);color:var(--paper);border-radius:12px;padding:0 20px;min-height:56px;font-size:18px;font-weight:600;white-space:nowrap}
+.tip{font-size:15px;color:var(--mut);margin:8px 4px 0}
+.sug{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.sug:empty{display:none}
+.sug button{border:1.5px solid var(--gold);background:var(--paper);border-radius:999px;padding:8px 16px;min-height:46px;font-size:16px;text-align:left}
+.sug button b{font-weight:600}.sug button span{color:var(--mut);font-size:14px;margin-left:6px}
+.or{font-size:15px;color:var(--mut);margin:12px 2px 8px}
+.turmas{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.turmas button{border:2px solid var(--line);background:var(--paper);border-radius:14px;min-height:56px;font-size:18px;font-weight:600;padding:6px}
+.turmas button small{display:block;font-size:13px;font-weight:400;color:var(--mut)}
+.turmas button[aria-pressed=true]{background:var(--wine);border-color:var(--wine);color:var(--paper)}
+.turmas button[aria-pressed=true] small{color:inherit;opacity:.85}
+.ro{background:var(--soft);border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin-top:12px;font-size:15px;display:none}
+main{padding:14px 0 30px}
+.count{font-size:16px;color:var(--mut);margin:4px 2px 12px}
+.count b{color:var(--ink)}
+ul.list{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.stub{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px;background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:12px 12px 12px 18px;position:relative}
+.stub.flash{animation:fl 1.2s}
+@keyframes fl{0%{background:color-mix(in srgb,var(--gold) 30%,var(--paper))}100%{background:var(--paper)}}
+.nm{font:600 20px/1.2 "Cormorant Garamond",Georgia,serif}
+.nm mark{background:color-mix(in srgb,var(--gold) 35%,transparent);color:inherit;border-radius:3px}
+.meta{font-size:14px;color:var(--mut);display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:3px}
+.pill{border-radius:999px;padding:1px 10px;font-size:13px;font-weight:600;color:var(--ink)}
+.pA{background:var(--tA)}.pB{background:var(--tB)}.pC{background:var(--tC)}
+.tag{font-size:14px;font-weight:500}
+.t-extra{color:var(--grn)}.t-menos{color:var(--gold)}.t-zero{color:var(--red)}
+.qty{display:flex;align-items:center;gap:6px;padding-left:14px;border-left:2px dashed var(--line)}
+.qty button{width:54px;height:54px;border-radius:50%;border:2px solid var(--line);background:var(--soft);font-size:30px;line-height:1;font-weight:500;display:grid;place-items:center}
+.qty button.mais{background:var(--wine);border-color:var(--wine);color:var(--paper)}
+.qty button:disabled{opacity:.35;cursor:not-allowed}
+.num{display:grid;justify-items:center;width:64px}
+.num input{width:62px;text-align:center;font:700 36px/1 "Cormorant Garamond",Georgia,serif;color:var(--wine);border:1px solid transparent;border-radius:8px;background:transparent;padding:2px 0}
+.num input:focus{border-color:var(--gold);background:var(--bg)}
+.num span{font-size:12px;color:var(--mut)}
+.hint{text-align:center;padding:34px 18px;background:var(--paper);border:1px dashed var(--gold);border-radius:14px;color:var(--mut)}
+.hint b{display:block;font:600 22px/1.2 "Cormorant Garamond",Georgia,serif;color:var(--ink);margin-bottom:6px}
+footer{text-align:center;padding:10px 0 36px}
+.discreet{border:0;background:transparent;color:var(--mut);font-size:13px;text-decoration:underline;text-underline-offset:3px;padding:10px}
+dialog{border:0;padding:0;background:transparent;max-width:min(600px,94vw);width:100%;color:var(--ink)}
+dialog::backdrop{background:rgba(30,8,16,.55)}
+.inv{background:var(--paper);border-radius:16px;padding:22px clamp(16px,4vw,26px);border:1px solid var(--gold);max-height:88vh;overflow:auto;position:relative}
+.inv .x{position:absolute;top:12px;right:12px;width:42px;height:42px;border-radius:50%;border:1px solid var(--line);background:var(--paper);font-size:22px}
+.inv h3{font:600 24px/1.1 "Cormorant Garamond",Georgia,serif;margin:2px 44px 10px 0}
+.inv h4{font:600 19px/1.2 "Cormorant Garamond",Georgia,serif;margin:18px 0 8px;padding-top:12px;border-top:1px solid var(--line)}
+.inv p{font-size:15px;color:var(--mut);margin:0 0 10px}
+.conf{font-size:15px;margin:0 0 6px}
+.hist{list-style:none;margin:0;padding:0;display:grid;gap:4px;font-size:14px}
+.hist li{display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 10px;padding:6px 0;border-bottom:1px solid var(--line)}
+.hist time{color:var(--mut);white-space:nowrap}.hist .by{grid-column:2;color:var(--mut);font-size:13px}
+.acts{display:flex;gap:8px;flex-wrap:wrap}
+.btn{border:0;border-radius:10px;padding:10px 16px;min-height:44px;font-weight:600;background:var(--wine);color:var(--paper);font-size:15px}
+.btn.ghost{background:transparent;border:1px solid var(--line);color:var(--ink);font-weight:500;display:inline-flex;align-items:center}
+textarea{width:100%;min-height:80px;border:1px solid var(--line);border-radius:10px;background:var(--bg);padding:10px;font-size:14px;margin-top:6px}
+.msg{font-size:14px;min-height:20px;margin:6px 0 0}.msg.bad{color:var(--red)}
+.toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%) translateY(140%);background:var(--band);color:#f6ecdc;border:1px solid #c9a75a;border-radius:14px;padding:12px 12px 12px 18px;display:flex;gap:14px;align-items:center;width:max-content;max-width:94vw;transition:transform .25s;z-index:20;font-size:17px}
+.toast.on{transform:translateX(-50%) translateY(0)}
+.toast button{background:#f6ecdc;color:#5e1a2e;border:0;border-radius:10px;padding:10px 14px;font-weight:600;min-height:44px;font-size:15px;white-space:nowrap}
+[hidden]{display:none!important}
+@media(max-width:600px){.search{flex-wrap:wrap;padding:8px}.search input{min-width:60%;font-size:20px}.go{flex:1 0 100%}.ask{font-size:21px}.turmas{grid-template-columns:repeat(2,minmax(0,1fr))}.stub{grid-template-columns:minmax(0,1fr);padding:14px}.qty{border-left:0;border-top:2px dashed var(--line);padding:10px 0 0;justify-content:space-between}.qty button{width:60px;height:60px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header><div class="wrap"><div class="frame">
+ <div class="school">E.E. Profº Djalma Octaviano · 3ª Séries</div>
+ <p class="script">Formatura 2026</p>
+ <h1>Controle de Convites</h1>
+ <div class="status" role="status"><span class="dot load" id="dot"></span><span id="stt">Carregando…</span></div>
+</div></div></header>
+
+<div class="top"><div class="wrap">
+ <label class="ask" for="q"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m13.5 6.5 4 4"/></svg>Escreva aqui o nome do aluno</label>
+ <div class="search" id="box">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+  <input id="q" type="text" enterkeyhint="search" placeholder="Ex.: Maria, Lucas, Venturini…" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false">
+  <button class="clr" id="clr" aria-label="Apagar o que foi escrito">✕ Apagar</button>
+  <button class="go" id="go">Procurar</button>
+ </div>
+ <p class="tip">Pode escrever só um pedaço do nome ou do sobrenome. Não precisa de acento nem de letra maiúscula.</p>
+ <div class="sug" id="sug" aria-label="Alunos encontrados"></div>
+ <p class="or">ou toque na turma:</p>
+ <div class="turmas" id="turmas"></div>
+ <div class="ro" id="ro">Você pode consultar os convites, mas não alterar.</div>
+</div></div>
+
+<main><div class="wrap">
+ <p class="count" id="count"></p>
+ <ul class="list" id="list"></ul>
+</div></main>
+
+<footer><button class="discreet" id="mais">Histórico e cópia de segurança</button></footer>
+
+<dialog id="dlg"><div class="inv">
+ <button class="x" id="fechar" aria-label="Fechar">×</button>
+ <h3>Histórico e cópia de segurança</h3>
+ <p class="conf" id="conf"></p>
+ <h4>Últimas alterações</h4>
+ <ul class="hist" id="hist"></ul>
+ <h4>Cópia de segurança</h4>
+ <p>Copia todos os saldos para guardar, ou a tabela para colar no Excel.</p>
+ <div class="acts"><button class="btn" id="cpTab">Copiar tabela</button><button class="btn ghost" id="cpJson">Copiar backup</button></div>
+ <p class="msg" id="cpMsg"></p>
+ <h4>Restaurar um backup</h4>
+ <p>Cole um backup copiado antes ou escolha o arquivo .json. Os saldos atuais serão substituídos.</p>
+ <textarea id="rest" placeholder="Cole o backup aqui…"></textarea>
+ <div class="acts" style="margin-top:8px"><label class="btn ghost">Escolher arquivo<input type="file" id="file" accept=".json,application/json" hidden></label><button class="btn" id="doRest">Restaurar</button></div>
+ <p class="msg" id="restMsg"></p>
+</div></dialog>
+<div class="toast" id="toast" role="status"><span id="tMsg"></span><button id="tUndo">Desfazer</button></div>
+
+<script src="config.js"></script>
+<script>
+{
+const SEED=[{"id": "3A-01", "nome": "ALICE ALVES TEIXEIRA", "turma": "3ª A", "num": 1, "qtd": 5, "direito": 4}, {"id": "3A-02", "nome": "ANA BEATRIZ DE OLIVEIRA COUTO", "turma": "3ª A", "num": 2, "qtd": 8, "direito": 4}, {"id": "3A-04", "nome": "ANA JÚLIA FERREIRA DE ALMEIDA CRUZ", "turma": "3ª A", "num": 4, "qtd": 9, "direito": 4}, {"id": "3A-05", "nome": "ANGELINA LIMA SILVA", "turma": "3ª A", "num": 5, "qtd": 4, "direito": 4}, {"id": "3A-06", "nome": "ARTHUR LEMES OLIVEIRA", "turma": "3ª A", "num": 6, "qtd": 4, "direito": 4}, {"id": "3A-07", "nome": "DANIEL DO CARMO MACHADO", "turma": "3ª A", "num": 7, "qtd": 3, "direito": 4}, {"id": "3A-08", "nome": "DANIELLA DE OLIVEIRA SANTANA", "turma": "3ª A", "num": 8, "qtd": 4, "direito": 4}, {"id": "3A-09", "nome": "DOUGLAS HENRIQUE BARROS DA SILVA", "turma": "3ª A", "num": 9, "qtd": 4, "direito": 4}, {"id": "3A-10", "nome": "EDUARDA BALBINO ALVES", "turma": "3ª A", "num": 10, "qtd": 8, "direito": 4}, {"id": "3A-11", "nome": "EDUARDA MORAES SARMENTO", "turma": "3ª A", "num": 11, "qtd": 4, "direito": 4}, {"id": "3A-12", "nome": "EMILLY SUZAN VIEIRA DE MIRANDA", "turma": "3ª A", "num": 12, "qtd": 2, "direito": 4}, {"id": "3A-13", "nome": "GUSTAVO GERALDIN DOS SANTOS", "turma": "3ª A", "num": 13, "qtd": 4, "direito": 4}, {"id": "3A-14", "nome": "HILLARY CRISTINA VIEIRA DE MIRANDA", "turma": "3ª A", "num": 14, "qtd": 2, "direito": 4}, {"id": "3A-15", "nome": "ISABELLA BRINATTI DOMINGUEZ", "turma": "3ª A", "num": 15, "qtd": 4, "direito": 4}, {"id": "3A-16", "nome": "ISABELLY CAMILLY SANTOS OLIVEIRA", "turma": "3ª A", "num": 16, "qtd": 4, "direito": 4}, {"id": "3A-17", "nome": "ISACK DE JESUS DE OLIVEIRA", "turma": "3ª A", "num": 17, "qtd": 4, "direito": 4}, {"id": "3A-18", "nome": "JOAO PEDRO LIMA LUCAS", "turma": "3ª A", "num": 18, "qtd": 4, "direito": 4}, {"id": "3A-19", "nome": "JOSÉ GUILHERME DOS SANTOS LOPES HONORIO", "turma": "3ª A", "num": 19, "qtd": 3, "direito": 4}, {"id": "3A-20", "nome": "JULIA DOS REIS COSTA", "turma": "3ª A", "num": 20, "qtd": 4, "direito": 4}, {"id": "3A-21", "nome": "JÚLIA MORAES LEAL FERREIRA", "turma": "3ª A", "num": 21, "qtd": 4, "direito": 4}, {"id": "3A-22", "nome": "LIVIA NEVES CUSTÓDIO", "turma": "3ª A", "num": 22, "qtd": 6, "direito": 4}, {"id": "3A-23", "nome": "LUANA MOURA DE LIMA", "turma": "3ª A", "num": 23, "qtd": 4, "direito": 4}, {"id": "3A-24", "nome": "LUCAS SAMUEL SANTANA PEREIRA", "turma": "3ª A", "num": 24, "qtd": 4, "direito": 4}, {"id": "3A-25", "nome": "MARIA CLARA LIMA", "turma": "3ª A", "num": 25, "qtd": 4, "direito": 4}, {"id": "3A-26", "nome": "MARIA EDUARDA LIMA", "turma": "3ª A", "num": 26, "qtd": 4, "direito": 4}, {"id": "3A-27", "nome": "MATEUS TEIXEIRA DE FARIA", "turma": "3ª A", "num": 27, "qtd": 4, "direito": 4}, {"id": "3A-29", "nome": "PEDRO HENRIQUE RODRIGUES VENTURINI", "turma": "3ª A", "num": 29, "qtd": 4, "direito": 4}, {"id": "3A-30", "nome": "RAYANNE VICTÓRIA OLIVEIRA DE SOUZA", "turma": "3ª A", "num": 30, "qtd": 4, "direito": 4}, {"id": "3A-31", "nome": "RENAN DANIEL GARCIA DOS SANTOS", "turma": "3ª A", "num": 31, "qtd": 4, "direito": 4}, {"id": "3A-32", "nome": "RENAN SILVA FALEIROS", "turma": "3ª A", "num": 32, "qtd": 4, "direito": 4}, {"id": "3A-33", "nome": "SARAH VITÓRIA DA SILVA MARGARIDO", "turma": "3ª A", "num": 33, "qtd": 4, "direito": 4}, {"id": "3A-34", "nome": "VINÍCIUS SANTOS DE ARAÚJO", "turma": "3ª A", "num": 34, "qtd": 3, "direito": 4}, {"id": "3A-37", "nome": "YAGO FERNANDES DA GAMA", "turma": "3ª A", "num": 37, "qtd": 4, "direito": 4}, {"id": "3A-38", "nome": "YECHONAN GLADSON BOAS DE HOLANDA", "turma": "3ª A", "num": 38, "qtd": 4, "direito": 4}, {"id": "3A-39", "nome": "VITOR AMÉRICO DA SILVA", "turma": "3ª A", "num": 39, "qtd": 4, "direito": 4}, {"id": "3B-01", "nome": "ANNA GABRIELLY VIEIRA DA SILVA", "turma": "3ª B", "num": 1, "qtd": 3, "direito": 4}, {"id": "3B-02", "nome": "ANNA JULIA ARAUJO DA ROCHA", "turma": "3ª B", "num": 2, "qtd": 7, "direito": 4}, {"id": "3B-03", "nome": "BRENO RAMOS NUNES DA SILVA", "turma": "3ª B", "num": 3, "qtd": 4, "direito": 4}, {"id": "3B-04", "nome": "ERIC PALETTI", "turma": "3ª B", "num": 4, "qtd": 5, "direito": 4}, {"id": "3B-05", "nome": "HELOISA CAVALCANTE DE AZEVEDO", "turma": "3ª B", "num": 5, "qtd": 4, "direito": 4}, {"id": "3B-06", "nome": "ISAAC ALEXANDRE ARAÚJO CARVALHO", "turma": "3ª B", "num": 6, "qtd": 4, "direito": 4}, {"id": "3B-07", "nome": "ISABELA THEODORO MIYABARA", "turma": "3ª B", "num": 7, "qtd": 4, "direito": 4}, {"id": "3B-08", "nome": "JENNIFER VICTORIA DOS SANTOS", "turma": "3ª B", "num": 8, "qtd": 4, "direito": 4}, {"id": "3B-09", "nome": "JENNIFER XAVIER GOMES DE ABREU", "turma": "3ª B", "num": 9, "qtd": 4, "direito": 4}, {"id": "3B-10", "nome": "JOÃO PEDRO SEGANTINI RUSSO", "turma": "3ª B", "num": 10, "qtd": 4, "direito": 4}, {"id": "3B-11", "nome": "JOSÉ SÉRGIO DE VASCONCELOS AUGUSTO", "turma": "3ª B", "num": 11, "qtd": 4, "direito": 4}, {"id": "3B-12", "nome": "LÍVIA SOUZA DE ALMEIDA", "turma": "3ª B", "num": 12, "qtd": 4, "direito": 4}, {"id": "3B-13", "nome": "LORENA NEVES CUSTÓDIO", "turma": "3ª B", "num": 13, "qtd": 4, "direito": 4}, {"id": "3B-15", "nome": "LUCAS DOS SANTOS BARCELOS", "turma": "3ª B", "num": 15, "qtd": 4, "direito": 4}, {"id": "3B-16", "nome": "MANUELA DE SOUZA MONTEIRO", "turma": "3ª B", "num": 16, "qtd": 7, "direito": 4}, {"id": "3B-18", "nome": "MIGUEL PAZ ALVES DOS SANTOS", "turma": "3ª B", "num": 18, "qtd": 3, "direito": 4}, {"id": "3B-19", "nome": "NATHANIELL NÓBREGA CALAZANS", "turma": "3ª B", "num": 19, "qtd": 4, "direito": 4}, {"id": "3B-20", "nome": "NICOLLAS DA SILVA VIEIRA", "turma": "3ª B", "num": 20, "qtd": 4, "direito": 4}, {"id": "3B-22", "nome": "PABLO NASCIMENTO DA SILVA", "turma": "3ª B", "num": 22, "qtd": 4, "direito": 4}, {"id": "3B-23", "nome": "POLYANA ALVES DE ANDRADE", "turma": "3ª B", "num": 23, "qtd": 4, "direito": 4}, {"id": "3B-24", "nome": "RAISSA SOUZA ARAUJO", "turma": "3ª B", "num": 24, "qtd": 3, "direito": 4}, {"id": "3B-26", "nome": "VITÓRIA GABRIELLE DE OLIVEIRA", "turma": "3ª B", "num": 26, "qtd": 4, "direito": 4}, {"id": "3C-02", "nome": "ALEXANDRE CARVALHO SANTOS", "turma": "3ª C", "num": 2, "qtd": 4, "direito": 4}, {"id": "3C-03", "nome": "ALISSON ROBERTO DA CUNHA PIMENTA", "turma": "3ª C", "num": 3, "qtd": 4, "direito": 4}, {"id": "3C-05", "nome": "ANA CLARA OLIVA DA SILVA", "turma": "3ª C", "num": 5, "qtd": 7, "direito": 4}, {"id": "3C-07", "nome": "ANNA CLARA RINALDI LIMA", "turma": "3ª C", "num": 7, "qtd": 3, "direito": 4}, {"id": "3C-08", "nome": "AUGUSTO RODRIGUES SOUZA", "turma": "3ª C", "num": 8, "qtd": 4, "direito": 4}, {"id": "3C-09", "nome": "BEATRIZ SOUZA DE OLIVEIRA", "turma": "3ª C", "num": 9, "qtd": 2, "direito": 4}, {"id": "3C-10", "nome": "BRAYAN ANDRÉS PÉREZ GARCÍA", "turma": "3ª C", "num": 10, "qtd": 3, "direito": 4}, {"id": "3C-11", "nome": "DANIEL DE ARAÚJO MATHEUS", "turma": "3ª C", "num": 11, "qtd": 5, "direito": 4}, {"id": "3C-12", "nome": "DAYANIS CARIDAD PERNAS TORRES", "turma": "3ª C", "num": 12, "qtd": 5, "direito": 4}, {"id": "3C-13", "nome": "DÉRECK PELUSO GOMES", "turma": "3ª C", "num": 13, "qtd": 4, "direito": 4}, {"id": "3C-15", "nome": "GABRIEL DE ARAUJO RABELLO", "turma": "3ª C", "num": 15, "qtd": 4, "direito": 4}, {"id": "3C-16", "nome": "GIOVANNA LUCIO VIEIRA", "turma": "3ª C", "num": 16, "qtd": 2, "direito": 4}, {"id": "3C-18", "nome": "GUSTAVO HENRIQUE SÃO ROQUE PACHECO", "turma": "3ª C", "num": 18, "qtd": 4, "direito": 4}, {"id": "3C-19", "nome": "IAN RENATO DOS SANTOS DE FREITAS", "turma": "3ª C", "num": 19, "qtd": 4, "direito": 4}, {"id": "3C-20", "nome": "IGOR AUGUSTO PRUDENCIO DEL VALLE", "turma": "3ª C", "num": 20, "qtd": 3, "direito": 4}, {"id": "3C-21", "nome": "ISABELLA PINHEIRO DA SILVA", "turma": "3ª C", "num": 21, "qtd": 8, "direito": 4}, {"id": "3C-22", "nome": "ISABELLY CORDEIRO DA SILVA", "turma": "3ª C", "num": 22, "qtd": 6, "direito": 4}, {"id": "3C-23", "nome": "ISABELLY DEL PASSO SILVA", "turma": "3ª C", "num": 23, "qtd": 4, "direito": 4}, {"id": "3C-25", "nome": "KARINA ROSARIO JEAN", "turma": "3ª C", "num": 25, "qtd": 4, "direito": 4}, {"id": "3C-26", "nome": "LAVÍNIA GODOY BENTO", "turma": "3ª C", "num": 26, "qtd": 2, "direito": 4}, {"id": "3C-27", "nome": "LETÍCIA SANT'ANA DE CARVALHO", "turma": "3ª C", "num": 27, "qtd": 6, "direito": 4}, {"id": "3C-28", "nome": "LUCAS ALVES DE LACERDA", "turma": "3ª C", "num": 28, "qtd": 4, "direito": 4}, {"id": "3C-29", "nome": "LUCAS RODRIGUES", "turma": "3ª C", "num": 29, "qtd": 2, "direito": 4}, {"id": "3C-30", "nome": "LUÍS FELIPE DE MELLO SEPULCHRO", "turma": "3ª C", "num": 30, "qtd": 3, "direito": 4}, {"id": "3C-31", "nome": "MARIA EDUARDA MIAN FAUSTINO", "turma": "3ª C", "num": 31, "qtd": 4, "direito": 4}, {"id": "3C-34", "nome": "BYLLIE TREVIS DOS SANTOS", "turma": "3ª C", "num": 34, "qtd": 3, "direito": 4}, {"id": "3C-35", "nome": "RAYELLY VICTÓRIA AZEVÊDO ROSSI", "turma": "3ª C", "num": 35, "qtd": 4, "direito": 4}, {"id": "3C-38", "nome": "TAYLLA CAROLINA BRITO NARCIZO", "turma": "3ª C", "num": 38, "qtd": 4, "direito": 4}, {"id": "3C-39", "nome": "ALEX DANIEL DELBON ROSA", "turma": "3ª C", "num": 39, "qtd": 4, "direito": 4}];
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const norm=s=>String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().trim();
+const LS='convites-formatura-djalma-v1',TURMAS=['3ª A','3ª B','3ª C'],pcls=t=>'p'+String(t).slice(-1);
+const primeiro=n=>{const p=String(n).toLowerCase().split(' ');return p[0].charAt(0).toUpperCase()+p[0].slice(1)};
+let alunos=new Map(),hist=[],db=null,user=null,uid=null,canWrite=true,online=false;
+let turma='',q='',dirtyList=false,flashId=null;
+const pending=new Map(),names={};
+
+function save(){try{localStorage.setItem(LS,JSON.stringify({alunos:[...alunos.values()],hist:hist.slice(0,300)}))}catch(e){}}
+function loadCache(){try{const c=JSON.parse(localStorage.getItem(LS)||'null');if(c){c.alunos.forEach(a=>alunos.set(a.id,a));hist=c.hist||[]}}catch(e){}}
+function setStatus(k,t){$('#dot').className='dot '+k;$('#stt').textContent=t}
+function okStatus(){if(pending.size)return;setStatus(db?'ok':'warn',db?'Tudo salvo':'Salvo só neste aparelho')}
+const sit=a=>{const d=a.direito??4;if(a.qtd===0)return['não tem convites','t-zero'];if(a.qtd>d)return['recebeu '+(a.qtd-d)+' a mais','t-extra'];if(a.qtd<d)return['passou '+(d-a.qtd)+' adiante','t-menos'];return['',''];};
+const fmt=iso=>{const d=new Date(iso);return isNaN(d)?'':d.toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'})+' '+d.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})};
+
+function lista(){
+ const ps=norm(q).split(/\s+/).filter(Boolean);
+ if(!ps.length&&!turma)return null;
+ return[...alunos.values()].filter(a=>(ps.length?ps.every(p=>norm(a.nome).includes(p)):a.turma===turma)).sort((x,y)=>x.nome.localeCompare(y.nome,'pt-BR'));
+}
+function hi(nome){const ps=norm(q).split(/\s+/).filter(Boolean);if(!ps.length)return esc(nome);
+ const n=norm(nome),mk=new Array(nome.length).fill(false);
+ ps.forEach(p=>{let i=n.indexOf(p);while(i>-1){for(let k=i;k<i+p.length;k++)mk[k]=true;i=n.indexOf(p,i+1)}});
+ let o='',on=false;[...nome].forEach((c,i)=>{if(mk[i]&&!on){o+='<mark>';on=true}if(!mk[i]&&on){o+='</mark>';on=false}o+=esc(c)});return o+(on?'</mark>':'')}
+
+function renderTurmas(){const all=[...alunos.values()];
+ $('#turmas').innerHTML=TURMAS.map(t=>`<button aria-pressed="${t===turma&&!q}" data-t="${t}">${t}<small>${all.filter(a=>a.turma===t).length} alunos</small></button>`).join('')+`<button aria-pressed="${turma==='*'&&!q}" data-t="*">Todas<small>${all.length} alunos</small></button>`}
+function renderList(){
+ if(document.activeElement?.matches?.('#list input')){dirtyList=true;return}
+ dirtyList=false;
+ if(!alunos.size){$('#count').textContent='';$('#list').innerHTML=`<li class="hint"><b>${online?'Nenhum aluno cadastrado':'Carregando os formandos…'}</b>${online?'Peça ajuda para restaurar a lista pela opção do rodapé.':'Só um instante.'}</li>`;return}
+ let r=lista();
+ if(turma==='*'&&!q)r=[...alunos.values()].sort((x,y)=>x.nome.localeCompare(y.nome,'pt-BR'));
+ if(!r){$('#count').textContent='';$('#list').innerHTML=`<li class="hint"><b>Digite o nome no espaço acima</b>ou toque numa turma para ver os alunos dela.</li>`;return}
+ if(!r.length){$('#count').textContent='';$('#list').innerHTML=`<li class="hint"><b>Nenhum aluno com “${esc(q)}”</b>Confira a escrita ou digite só um pedaço do nome ou do sobrenome.</li>`;return}
+ const soma=r.reduce((s,a)=>s+a.qtd,0);
+ $('#count').innerHTML=`<b>${r.length}</b> ${r.length===1?'aluno':'alunos'} · <b>${soma}</b> convites`;
+ $('#list').innerHTML=r.map(a=>{const[s,c]=sit(a);return`<li class="stub${a.id===flashId?' flash':''}" data-id="${esc(a.id)}"><div><div class="nm">${hi(a.nome)}</div><div class="meta"><span class="pill ${pcls(a.turma)}">${esc(a.turma)}</span>${s?`<span class="tag ${c}">${s}</span>`:''}</div></div>
+ <div class="qty"><button data-d="-1" aria-label="Tirar um convite de ${esc(a.nome)}" ${canWrite&&a.qtd>0?'':'disabled'}>−</button><div class="num"><input data-q inputmode="numeric" value="${a.qtd}" aria-label="Convites de ${esc(a.nome)}" ${canWrite?'':'readonly'}><span>${a.qtd===1?'convite':'convites'}</span></div><button class="mais" data-d="1" aria-label="Dar mais um convite para ${esc(a.nome)}" ${canWrite?'':'disabled'}>+</button></div></li>`}).join('');
+ flashId=null;
+}
+function render(){renderTurmas();renderList();if($('#dlg').open)renderDlg()}
+
+/* ---------- gravação ---------- */
+async function retry(fn){try{return await fn()}catch(e){if(e?.code==='unavailable'){await new Promise(r=>setTimeout(r,600+Math.random()*600));return fn()}throw e}}
+async function writeQtd(id,v){const a=alunos.get(id);if(!db){a.qtd=v;save();return}
+ await withTimeout(db.ref('convites/alunos/'+id).update({qtd:v,em:new Date().toISOString()}))}
+function withTimeout(p){return Promise.race([p,new Promise((_,r)=>setTimeout(()=>r({code:'unavailable'}),15000))])}
+async function addHist(h){h.ts=new Date().toISOString();h.uid=uid||null;
+ if(!db){h.id='l'+Date.now();hist.unshift(h);hist=hist.slice(0,300);save();return}
+ try{await withTimeout(db.ref('convites/historico').push(h))}catch(e){console.warn(e)}}
+function erro(e){toast(e?.code==='PERMISSION_DENIED'||/permission/i.test(e?.message||'')?'Você não tem permissão para alterar.':'Não foi possível salvar. Verifique a internet e tente de novo.');if(e?.code==='invalid_argument'){canWrite=false;$('#ro').style.display='block'}render()}
+
+function ajustar(id,novo,obs){
+ const a=alunos.get(id);if(!a||!canWrite)return;novo=Math.max(0,Math.min(99,Math.round(+novo||0)));
+ if(novo===a.qtd){renderList();return}
+ let p=pending.get(id);if(!p){p={from:a.qtd};pending.set(id,p)}
+ p.to=novo;p.obs=obs;a.qtd=novo;clearTimeout(p.timer);p.timer=setTimeout(()=>commit(id),900);
+ setStatus('load','Salvando…');
+ toast(`${primeiro(a.nome)} agora tem ${novo} ${novo===1?'convite':'convites'}`);render();
+}
+async function commit(id){
+ const p=pending.get(id);if(!p||p.busy)return;p.busy=true;const to=p.to,from=p.from,a=alunos.get(id);
+ try{await writeQtd(id,to);if(to!==from){await addHist({tipo:'ajuste',alunoId:id,nome:a.nome,de:from,para:to,obs:p.obs||''});
+   toast(`Salvo: ${primeiro(a.nome)} tem ${to} ${to===1?'convite':'convites'}`,()=>{flashId=id;ajustar(id,from,'desfeito')})}
+  p.busy=false;if(p.to!==to){p.from=to;p.timer=setTimeout(()=>commit(id),300)}else pending.delete(id);
+ }catch(e){p.busy=false;pending.delete(id);a.qtd=from;erro(e)}
+ okStatus();
+}
+
+let tTimer,undoFn;
+function toast(m,fn){$('#tMsg').textContent=m;undoFn=fn||null;$('#tUndo').hidden=!fn;$('#toast').classList.add('on');clearTimeout(tTimer);tTimer=setTimeout(()=>$('#toast').classList.remove('on'),fn?8000:3000)}
+$('#tUndo').onclick=()=>{$('#toast').classList.remove('on');const f=undoFn;undoFn=null;f&&f()};
+
+/* ---------- eventos ---------- */
+$('#list').addEventListener('click',e=>{const d=e.target.closest('[data-d]');if(!d)return;const id=d.closest('[data-id]').dataset.id;ajustar(id,alunos.get(id).qtd+ +d.dataset.d)});
+$('#list').addEventListener('change',e=>{if(e.target.matches('[data-q]'))ajustar(e.target.closest('[data-id]').dataset.id,e.target.value)});
+$('#list').addEventListener('keydown',e=>{if(e.target.matches('[data-q]')&&e.key==='Enter')e.target.blur()});
+$('#list').addEventListener('focusin',e=>{if(e.target.matches('[data-q]'))e.target.select()});
+$('#list').addEventListener('focusout',()=>setTimeout(()=>{if(dirtyList)renderList()},0));
+function renderSug(){const r=lista();const ps=norm(q);
+ $('#box').classList.toggle('idle',!q&&document.activeElement!==$('#q'));
+ if(!ps||!r||r.length<2||r.length>8||r.some(a=>norm(a.nome)===ps)){$('#sug').innerHTML='';return}
+ $('#sug').innerHTML=r.map(a=>`<button data-nome="${esc(a.nome)}"><b>${hi(a.nome)}</b><span>${esc(a.turma)}</span></button>`).join('')}
+function setQ(v){q=v;$('#q').value=v;$('#clr').style.display=q?'block':'none';renderTurmas();renderList();renderSug()}
+$('#q').addEventListener('input',e=>setQ(e.target.value));
+$('#q').addEventListener('focus',renderSug);$('#q').addEventListener('blur',()=>setTimeout(renderSug,150));
+$('#q').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();irResultados()}});
+function irResultados(){$('#q').blur();const r=lista();if(r&&r.length===1)flashId=r[0].id,renderList();$('main').scrollIntoView({behavior:'smooth',block:'start'})}
+$('#go').onclick=()=>{if(!q){$('#q').focus();toast('Escreva o nome do aluno no espaço acima');return}irResultados()};
+$('#box').addEventListener('click',e=>{if(!e.target.closest('button'))$('#q').focus()});
+$('#sug').addEventListener('click',e=>{const b=e.target.closest('[data-nome]');if(!b)return;setQ(b.dataset.nome);irResultados()});
+$('#clr').onclick=()=>{setQ('');$('#q').focus()};
+$('#turmas').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(!b)return;turma=b.dataset.t;setQ('');render()});
+
+/* ---------- histórico e backup (discretos) ---------- */
+const dlg=$('#dlg');
+function histItem(h){
+ const t=h.tipo==='repasse'?`${esc(h.deNome)} → ${esc(h.paraNome)}: ${esc(h.qtd)}`:h.tipo==='restauracao'?`Backup restaurado (${esc(h.n)} alunos)`:`<b>${esc(h.nome)}</b>: de ${esc(h.de)} para ${esc(h.para)}${h.obs?' ('+esc(h.obs)+')':''}`;
+ const by=h.uid&&names[h.uid]?`<span class="by">por ${esc(names[h.uid])}</span>`:'';
+ return`<li><time>${fmt(h.ts)}</time><span>${t}</span>${by}</li>`}
+function renderDlg(){
+ const all=[...alunos.values()],tot=all.reduce((s,a)=>s+a.qtd,0),dir=all.reduce((s,a)=>s+(a.direito??4),0),dif=tot-dir;
+ $('#conf').textContent=`${all.length} formandos · ${tot} convites com os alunos · ${dir} de direito (4 cada)`+(dif?` · diferença de ${dif>0?'+':''}${dif}`:' · conferência OK');
+ $('#hist').innerHTML=hist.length?hist.slice(0,150).map(histItem).join(''):'<li style="display:block;color:var(--mut)">Nenhuma alteração ainda.</li>';
+}
+async function resolveNames(){if(!user?.profiles)return;const ids=[...new Set(hist.map(h=>h.uid).filter(i=>i&&!(i in names)))];if(!ids.length)return;
+ try{const ps=await user.profiles(ids);ids.forEach(i=>names[i]=ps?.[i]?.name||'');if(dlg.open)renderDlg()}catch(e){}}
+$('#mais').onclick=()=>{renderDlg();resolveNames();dlg.showModal()};
+$('#fechar').onclick=()=>dlg.close();
+dlg.addEventListener('click',e=>{if(e.target===dlg)dlg.close()});
+async function copiar(txt,ok){const m=$('#cpMsg');try{await navigator.clipboard.writeText(txt);m.className='msg';m.textContent=ok}catch(e){$('#rest').value=txt;m.className='msg';m.textContent='Não deu para copiar sozinho: o conteúdo foi colocado na caixa abaixo. Selecione e copie.'}}
+$('#cpTab').onclick=()=>{const r=[...alunos.values()].sort((x,y)=>x.turma.localeCompare(y.turma)||x.num-y.num);copiar('Aluno\tTurma\tNº\tConvites\n'+r.map(a=>[a.nome,a.turma,a.num,a.qtd].join('\t')).join('\n'),'Tabela copiada. Cole no Excel com Ctrl+V.')};
+$('#cpJson').onclick=()=>copiar(JSON.stringify({app:'convites-formatura',versao:2,em:new Date().toISOString(),alunos:[...alunos.values()].map(({id,nome,turma,num,qtd,direito})=>({id,nome,turma,num,qtd,direito})),historico:hist.slice(0,300)}),'Backup copiado. Guarde num documento ou arquivo .json.');
+$('#file').onchange=async e=>{const f=e.target.files[0];if(f)$('#rest').value=await f.text()};
+let restArm=false;
+$('#doRest').onclick=async()=>{const m=$('#restMsg');m.className='msg bad';
+ let d;try{d=JSON.parse($('#rest').value)}catch(e){m.textContent='O texto colado não é um backup válido.';return}
+ const L=Array.isArray(d?.alunos)?d.alunos.filter(a=>a&&typeof a.id==='string'&&/^[\w-]{1,60}$/.test(a.id)&&typeof a.nome==='string'&&Number.isFinite(+a.qtd)):[];
+ if(!L.length){m.textContent='Nenhum aluno encontrado no backup.';return}
+ if(!canWrite){m.textContent='Seu acesso é só de leitura.';return}
+ if(!restArm){restArm=true;m.textContent=`Isso vai substituir os saldos de ${L.length} alunos. Toque em “Restaurar” de novo para confirmar.`;setTimeout(()=>restArm=false,8000);return}
+ restArm=false;m.className='msg';let i=0;
+ for(const a of L){const doc={nome:String(a.nome).slice(0,120),turma:String(a.turma||'').slice(0,10),num:+a.num||0,qtd:Math.max(0,Math.min(99,Math.round(+a.qtd))),direito:+a.direito||4};
+  try{if(db)await withTimeout(db.ref('convites/alunos/'+a.id).set(doc));else alunos.set(a.id,{id:a.id,...doc})}catch(e){m.className='msg bad';m.textContent='Parou no aluno '+(i+1)+'. Tente de novo.';return}
+  i++;m.textContent=`Restaurando… ${i} de ${L.length}`}
+ await addHist({tipo:'restauracao',n:L.length});save();render();m.textContent=`Pronto: ${L.length} alunos restaurados.`};
+
+/* ---------- inicialização ---------- */
+const lerDoc=(id,x)=>({id,nome:String(x?.nome||''),turma:String(x?.turma||''),num:+x?.num||0,qtd:+x?.qtd||0,direito:+x?.direito||4});
+function carregarScript(src){return new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=no;document.head.appendChild(s)})}
+loadCache();
+const cfg=window.FIREBASE_CONFIG;
+if(!alunos.size&&!(cfg&&cfg.databaseURL)){SEED.forEach(a=>alunos.set(a.id,{...a}));save()}
+online=true;render();renderSug();okStatus();
+(async()=>{
+ if(!(cfg&&cfg.databaseURL))return;
+ setStatus('load',alunos.size?'Conectando…':'Carregando…');
+ const tm=setTimeout(()=>setStatus('warn',alunos.size?'Sem internet agora · mostrando os últimos números salvos':'Sem internet · não foi possível carregar'),10000);
+ try{const V='10.12.5';await carregarScript(`https://www.gstatic.com/firebasejs/${V}/firebase-app-compat.js`);await carregarScript(`https://www.gstatic.com/firebasejs/${V}/firebase-database-compat.js`);
+  firebase.initializeApp(cfg);db=firebase.database()}catch(e){clearTimeout(tm);db=null;setStatus('warn','Sem conexão com o servidor · salvando só neste aparelho');return}
+ db.ref('.info/connected').on('value',s=>{if(s.val()===false&&online)setStatus('warn','Sem internet · as mudanças serão enviadas quando voltar');else if(s.val())okStatus()});
+ db.ref('convites/alunos').on('value',async snap=>{
+  clearTimeout(tm);const v=snap.val();
+  if(!v){try{const o={};SEED.forEach(({id,...r})=>o[id]=r);await db.ref('convites/alunos').set(o)}catch(e){setStatus('err','Sem permissão para gravar no Firebase · confira as regras')}return}
+  const m=new Map();Object.entries(v).forEach(([id,x])=>m.set(id,lerDoc(id,x)));
+  for(const[id,p]of pending){const a=m.get(id);if(a)a.qtd=p.to}
+  alunos=m;save();okStatus();render();
+ },e=>{clearTimeout(tm);setStatus('err','Sem permissão para ler o Firebase · confira as regras')});
+ db.ref('convites/historico').orderByChild('ts').limitToLast(300).on('value',s=>{const v=s.val()||{};hist=Object.entries(v).map(([id,h])=>({id,...h})).sort((a,b)=>String(b.ts).localeCompare(String(a.ts)));save();if(dlg.open)renderDlg()});
+})();
+}
+</script>
+</body>
+</html>

@@ -2,7 +2,16 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#5e1a2e">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Convites">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="format-detection" content="telephone=no">
 <title>Convites de Formatura</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Pinyon+Script&family=Jost:wght@400;500;600&display=swap" rel="stylesheet">
@@ -12,20 +21,20 @@
    PICTURE: a busca grande e os botões de turma no topo; abaixo, canhotos com − número + bem grandes.
    COLOUR and TYPE: bordô dominante, marfim de apoio, dourado-foil de acento; Cormorant Garamond + Pinyon Script no título, Jost na interface.
    LAYOUT: faixa-convite curta, busca, turmas, lista; opções técnicas escondidas num link discreto no rodapé. */
-:root{color-scheme:light dark;
---bg:light-dark(#f4ede0,#150b10);--paper:light-dark(#fffdf8,#20121a);--ink:light-dark(#2b1219,#f4eadd);--mut:light-dark(#7b6469,#b8a59f);
---wine:light-dark(#6b1f35,#e9a7b8);--band:light-dark(#5e1a2e,#3b1020);--gold:light-dark(#9c7629,#d9b867);--line:light-dark(#e5d7bf,#3a2530);
---soft:light-dark(#f6ecdd,#2c1922);--red:light-dark(#b3261e,#ff8a80);--grn:light-dark(#2e6b3a,#8fd19e);
---tA:light-dark(#dde7f6,#22324d);--tB:light-dark(#dcefe0,#1f3a28);--tC:light-dark(#f8e3cf,#4a2f18);
---foil:linear-gradient(120deg,#8a6a22,#e6cc7f 38%,#a8822f 55%,#f3e1a3 76%,#8a6a22)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root{color-scheme:light dark;--bg:#f4ede0;--paper:#fffdf8;--ink:#2b1219;--mut:#7b6469;--wine:#6b1f35;--band:#5e1a2e;--gold:#9c7629;--line:#e5d7bf;--soft:#f6ecdd;--red:#b3261e;--grn:#2e6b3a;--tA:#dde7f6;--tB:#dcefe0;--tC:#f8e3cf;--foil:linear-gradient(120deg,#8a6a22,#e6cc7f 38%,#a8822f 55%,#f3e1a3 76%,#8a6a22)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#150b10;--paper:#20121a;--ink:#f4eadd;--mut:#b8a59f;--wine:#e9a7b8;--band:#3b1020;--gold:#d9b867;--line:#3a2530;--soft:#2c1922;--red:#ff8a80;--grn:#8fd19e;--tA:#22324d;--tB:#1f3a28;--tC:#4a2f18}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#150b10;--paper:#20121a;--ink:#f4eadd;--mut:#b8a59f;--wine:#e9a7b8;--band:#3b1020;--gold:#d9b867;--line:#3a2530;--soft:#2c1922;--red:#ff8a80;--grn:#8fd19e;--tA:#22324d;--tB:#1f3a28;--tC:#4a2f18}
+:root[data-theme=light]{color-scheme:light}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Jost,system-ui,sans-serif;overflow-x:clip}
 button,input,textarea{font:inherit;color:inherit}
-button{cursor:pointer}
+button{cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+input,textarea{-webkit-appearance:none;appearance:none;font-size:max(16px,1em)}
+.wrap{padding-left:max(4vw,14px,env(safe-area-inset-left));padding-right:max(4vw,14px,env(safe-area-inset-right))}
 :focus-visible{outline:3px solid var(--gold);outline-offset:2px}
-.wrap{max-width:820px;margin:0 auto;padding-inline:max(4vw,14px)}
-header{background:var(--band);color:#f6ecdc;padding:18px 0 22px}
+.wrap{max-width:820px;margin:0 auto}
+header{background:var(--band);color:#f6ecdc;padding:calc(18px + env(safe-area-inset-top)) 0 22px}
 .frame{position:relative;border:1px solid #c9a75a;padding:14px 16px;text-align:center}
 .frame::before{content:"";position:absolute;inset:5px;border:1px solid rgba(214,182,105,.5);pointer-events:none}
 .school{font-size:14px;color:#e7d3a8}
@@ -40,8 +49,8 @@ h1{font:600 clamp(26px,4.5vw,36px)/1.05 "Cormorant Garamond",Georgia,serif;margi
 .ask svg{width:24px;height:24px;flex:none}
 .search{display:flex;align-items:center;gap:10px;background:var(--paper);border:3px solid var(--gold);border-radius:16px;padding:6px 6px 6px 16px;min-height:72px;cursor:text;transition:border-color .2s,box-shadow .2s}
 .search.idle{animation:glow 2.4s ease-in-out infinite}
-@keyframes glow{50%{box-shadow:0 0 0 6px color-mix(in srgb,var(--gold) 28%,transparent)}}
-.search:focus-within{border-color:var(--wine);box-shadow:0 0 0 5px color-mix(in srgb,var(--wine) 18%,transparent);animation:none}
+@keyframes glow{50%{box-shadow:0 0 0 6px rgba(184,145,58,.3)}}
+.search:focus-within{border-color:var(--wine);box-shadow:0 0 0 5px rgba(140,40,70,.2);animation:none}
 .search>svg{width:28px;height:28px;flex:none;color:var(--gold)}
 .search input{flex:1;border:0;background:transparent;font-size:22px;font-weight:500;padding:12px 0;outline:none;letter-spacing:.01em}
 .search input::placeholder{color:var(--mut);font-weight:400}
@@ -65,16 +74,16 @@ main{padding:14px 0 30px}
 ul.list{list-style:none;margin:0;padding:0;display:grid;gap:10px}
 .stub{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px;background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:12px 12px 12px 18px;position:relative}
 .stub.flash{animation:fl 1.2s}
-@keyframes fl{0%{background:color-mix(in srgb,var(--gold) 30%,var(--paper))}100%{background:var(--paper)}}
+@keyframes fl{0%{background:rgba(214,182,105,.45)}100%{background:var(--paper)}}
 .nm{font:600 20px/1.2 "Cormorant Garamond",Georgia,serif}
-.nm mark{background:color-mix(in srgb,var(--gold) 35%,transparent);color:inherit;border-radius:3px}
+.nm mark{background:rgba(214,182,105,.45);color:inherit;border-radius:3px}
 .meta{font-size:14px;color:var(--mut);display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:3px}
 .pill{border-radius:999px;padding:1px 10px;font-size:13px;font-weight:600;color:var(--ink)}
 .pA{background:var(--tA)}.pB{background:var(--tB)}.pC{background:var(--tC)}
 .tag{font-size:14px;font-weight:500}
 .edit{border:1px solid var(--line);background:var(--soft);border-radius:999px;padding:4px 12px;min-height:34px;font-size:14px;color:var(--ink)}
 .edit:hover{border-color:var(--gold)}
-.obs{margin-top:6px;font-size:15px;color:var(--ink);background:color-mix(in srgb,var(--gold) 12%,transparent);border-left:3px solid var(--gold);border-radius:6px;padding:4px 10px;font-style:italic;overflow-wrap:anywhere}
+.obs{margin-top:6px;font-size:15px;color:var(--ink);background:rgba(214,182,105,.16);border-left:3px solid var(--gold);border-radius:6px;padding:4px 10px;font-style:italic;overflow-wrap:anywhere}
 .fld{display:block;font-size:15px;font-weight:600;margin:14px 0 6px}
 .inp{width:100%;border:2px solid var(--line);border-radius:12px;background:var(--bg);padding:10px 12px;font-size:18px;min-height:52px}
 .inp:focus{border-color:var(--gold);outline:none}
@@ -95,11 +104,12 @@ textarea.inp{min-height:96px;font-size:17px;resize:vertical}
 .num span{font-size:12px;color:var(--mut)}
 .hint{text-align:center;padding:34px 18px;background:var(--paper);border:1px dashed var(--gold);border-radius:14px;color:var(--mut)}
 .hint b{display:block;font:600 22px/1.2 "Cormorant Garamond",Georgia,serif;color:var(--ink);margin-bottom:6px}
-footer{text-align:center;padding:10px 0 36px}
+footer{text-align:center;padding:10px 0 calc(36px + env(safe-area-inset-bottom))}
 .discreet{border:0;background:transparent;color:var(--mut);font-size:13px;text-decoration:underline;text-underline-offset:3px;padding:10px}
 dialog{border:0;padding:0;background:transparent;max-width:min(600px,94vw);width:100%;color:var(--ink)}
+dialog.fb[open]{position:fixed;inset:0;margin:auto;height:max-content;z-index:30;box-shadow:0 0 0 100vmax rgba(30,8,16,.55)}
 dialog::backdrop{background:rgba(30,8,16,.55)}
-.inv{background:var(--paper);border-radius:16px;padding:22px clamp(16px,4vw,26px);border:1px solid var(--gold);max-height:88vh;overflow:auto;position:relative}
+.inv{background:var(--paper);border-radius:16px;padding:22px clamp(16px,4vw,26px);border:1px solid var(--gold);max-height:88vh;max-height:88dvh;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;overflow:auto;position:relative}
 .inv .x{position:absolute;top:12px;right:12px;width:42px;height:42px;border-radius:50%;border:1px solid var(--line);background:var(--paper);font-size:22px}
 .inv h3{font:600 24px/1.1 "Cormorant Garamond",Georgia,serif;margin:2px 44px 10px 0}
 .inv h4{font:600 19px/1.2 "Cormorant Garamond",Georgia,serif;margin:18px 0 8px;padding-top:12px;border-top:1px solid var(--line)}
@@ -113,7 +123,7 @@ dialog::backdrop{background:rgba(30,8,16,.55)}
 .btn.ghost{background:transparent;border:1px solid var(--line);color:var(--ink);font-weight:500;display:inline-flex;align-items:center}
 textarea{width:100%;min-height:80px;border:1px solid var(--line);border-radius:10px;background:var(--bg);padding:10px;font-size:14px;margin-top:6px}
 .msg{font-size:14px;min-height:20px;margin:6px 0 0}.msg.bad{color:var(--red)}
-.toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%) translateY(140%);background:var(--band);color:#f6ecdc;border:1px solid #c9a75a;border-radius:14px;padding:12px 12px 12px 18px;display:flex;gap:14px;align-items:center;width:max-content;max-width:94vw;transition:transform .25s;z-index:20;font-size:17px}
+.toast{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(140%);background:var(--band);color:#f6ecdc;border:1px solid #c9a75a;border-radius:14px;padding:12px 12px 12px 18px;display:flex;gap:14px;align-items:center;width:max-content;max-width:94vw;transition:transform .25s;z-index:20;font-size:17px}
 .toast.on{transform:translateX(-50%) translateY(0)}
 .toast button{background:#f6ecdc;color:#5e1a2e;border:0;border-radius:10px;padding:10px 14px;font-weight:600;min-height:44px;font-size:15px;white-space:nowrap}
 [hidden]{display:none!important}
@@ -133,7 +143,7 @@ textarea{width:100%;min-height:80px;border:1px solid var(--line);border-radius:1
  <label class="ask" for="q"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m13.5 6.5 4 4"/></svg>Escreva aqui o nome do aluno</label>
  <div class="search" id="box">
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-  <input id="q" type="text" enterkeyhint="search" placeholder="Ex.: Maria, Lucas, Venturini…" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false">
+  <input id="q" type="search" enterkeyhint="search" placeholder="Ex.: Maria, Lucas, Venturini…" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false">
   <button class="clr" id="clr" aria-label="Apagar o que foi escrito">✕ Apagar</button>
   <button class="go" id="go">Procurar</button>
  </div>
@@ -149,7 +159,9 @@ textarea{width:100%;min-height:80px;border:1px solid var(--line);border-radius:1
  <ul class="list" id="list"></ul>
 </div></main>
 
-<footer><button class="discreet" id="mais">Histórico e cópia de segurança</button></footer>
+<footer><button class="btn ghost" id="instalar" hidden style="margin:0 auto 8px">Instalar como app no celular</button>
+<p class="tip" id="dicaIos" hidden style="max-width:520px;margin:0 auto 6px;padding:0 16px">No iPhone: toque em <b>Compartilhar</b> (quadrado com seta) e depois em <b>Adicionar à Tela de Início</b> para abrir como app.</p>
+<button class="discreet" id="mais">Histórico e cópia de segurança</button></footer>
 
 <dialog id="dlg"><div class="inv">
  <button class="x" id="fechar" aria-label="Fechar">×</button>
@@ -176,8 +188,8 @@ textarea{width:100%;min-height:80px;border:1px solid var(--line);border-radius:1
  <input class="inp" id="edNome" maxlength="120" autocomplete="off">
  <span class="fld">Turma</span>
  <div class="tsel" id="edTurma"><button type="button" data-t="3ª A">3ª A</button><button type="button" data-t="3ª B">3ª B</button><button type="button" data-t="3ª C">3ª C</button></div>
- <div class="two"><div><label class="fld" for="edNum">Nº de chamada</label><input class="inp" id="edNum" inputmode="numeric" maxlength="3"></div>
- <div><label class="fld" for="edDir">Convites de direito</label><input class="inp" id="edDir" inputmode="numeric" maxlength="2"></div></div>
+ <div class="two"><div><label class="fld" for="edNum">Nº de chamada</label><input class="inp" id="edNum" inputmode="numeric" pattern="[0-9]*" maxlength="3"></div>
+ <div><label class="fld" for="edDir">Convites de direito</label><input class="inp" id="edDir" inputmode="numeric" pattern="[0-9]*" maxlength="2"></div></div>
  <p class="msg bad" id="edMsg"></p>
  <button class="btn save" id="edSave">Salvar alterações</button>
  <button type="button" class="btn ghost save" id="edCancel" style="margin-top:8px">Cancelar</button>
@@ -188,6 +200,8 @@ textarea{width:100%;min-height:80px;border:1px solid var(--line);border-radius:1
 <script>
 {
 const SEED=[{"id": "3A-01", "nome": "ALICE ALVES TEIXEIRA", "turma": "3ª A", "num": 1, "qtd": 5, "direito": 4}, {"id": "3A-02", "nome": "ANA BEATRIZ DE OLIVEIRA COUTO", "turma": "3ª A", "num": 2, "qtd": 8, "direito": 4}, {"id": "3A-04", "nome": "ANA JÚLIA FERREIRA DE ALMEIDA CRUZ", "turma": "3ª A", "num": 4, "qtd": 9, "direito": 4}, {"id": "3A-05", "nome": "ANGELINA LIMA SILVA", "turma": "3ª A", "num": 5, "qtd": 4, "direito": 4}, {"id": "3A-06", "nome": "ARTHUR LEMES OLIVEIRA", "turma": "3ª A", "num": 6, "qtd": 4, "direito": 4}, {"id": "3A-07", "nome": "DANIEL DO CARMO MACHADO", "turma": "3ª A", "num": 7, "qtd": 3, "direito": 4}, {"id": "3A-08", "nome": "DANIELLA DE OLIVEIRA SANTANA", "turma": "3ª A", "num": 8, "qtd": 4, "direito": 4}, {"id": "3A-09", "nome": "DOUGLAS HENRIQUE BARROS DA SILVA", "turma": "3ª A", "num": 9, "qtd": 4, "direito": 4}, {"id": "3A-10", "nome": "EDUARDA BALBINO ALVES", "turma": "3ª A", "num": 10, "qtd": 8, "direito": 4}, {"id": "3A-11", "nome": "EDUARDA MORAES SARMENTO", "turma": "3ª A", "num": 11, "qtd": 4, "direito": 4}, {"id": "3A-12", "nome": "EMILLY SUZAN VIEIRA DE MIRANDA", "turma": "3ª A", "num": 12, "qtd": 2, "direito": 4}, {"id": "3A-13", "nome": "GUSTAVO GERALDIN DOS SANTOS", "turma": "3ª A", "num": 13, "qtd": 4, "direito": 4}, {"id": "3A-14", "nome": "HILLARY CRISTINA VIEIRA DE MIRANDA", "turma": "3ª A", "num": 14, "qtd": 2, "direito": 4}, {"id": "3A-15", "nome": "ISABELLA BRINATTI DOMINGUEZ", "turma": "3ª A", "num": 15, "qtd": 4, "direito": 4}, {"id": "3A-16", "nome": "ISABELLY CAMILLY SANTOS OLIVEIRA", "turma": "3ª A", "num": 16, "qtd": 4, "direito": 4}, {"id": "3A-17", "nome": "ISACK DE JESUS DE OLIVEIRA", "turma": "3ª A", "num": 17, "qtd": 4, "direito": 4}, {"id": "3A-18", "nome": "JOAO PEDRO LIMA LUCAS", "turma": "3ª A", "num": 18, "qtd": 4, "direito": 4}, {"id": "3A-19", "nome": "JOSÉ GUILHERME DOS SANTOS LOPES HONORIO", "turma": "3ª A", "num": 19, "qtd": 3, "direito": 4}, {"id": "3A-20", "nome": "JULIA DOS REIS COSTA", "turma": "3ª A", "num": 20, "qtd": 4, "direito": 4}, {"id": "3A-21", "nome": "JÚLIA MORAES LEAL FERREIRA", "turma": "3ª A", "num": 21, "qtd": 4, "direito": 4}, {"id": "3A-22", "nome": "LIVIA NEVES CUSTÓDIO", "turma": "3ª A", "num": 22, "qtd": 6, "direito": 4}, {"id": "3A-23", "nome": "LUANA MOURA DE LIMA", "turma": "3ª A", "num": 23, "qtd": 4, "direito": 4}, {"id": "3A-24", "nome": "LUCAS SAMUEL SANTANA PEREIRA", "turma": "3ª A", "num": 24, "qtd": 4, "direito": 4}, {"id": "3A-25", "nome": "MARIA CLARA LIMA", "turma": "3ª A", "num": 25, "qtd": 4, "direito": 4}, {"id": "3A-26", "nome": "MARIA EDUARDA LIMA", "turma": "3ª A", "num": 26, "qtd": 4, "direito": 4}, {"id": "3A-27", "nome": "MATEUS TEIXEIRA DE FARIA", "turma": "3ª A", "num": 27, "qtd": 4, "direito": 4}, {"id": "3A-29", "nome": "PEDRO HENRIQUE RODRIGUES VENTURINI", "turma": "3ª A", "num": 29, "qtd": 4, "direito": 4}, {"id": "3A-30", "nome": "RAYANNE VICTÓRIA OLIVEIRA DE SOUZA", "turma": "3ª A", "num": 30, "qtd": 4, "direito": 4}, {"id": "3A-31", "nome": "RENAN DANIEL GARCIA DOS SANTOS", "turma": "3ª A", "num": 31, "qtd": 4, "direito": 4}, {"id": "3A-32", "nome": "RENAN SILVA FALEIROS", "turma": "3ª A", "num": 32, "qtd": 4, "direito": 4}, {"id": "3A-33", "nome": "SARAH VITÓRIA DA SILVA MARGARIDO", "turma": "3ª A", "num": 33, "qtd": 4, "direito": 4}, {"id": "3A-34", "nome": "VINÍCIUS SANTOS DE ARAÚJO", "turma": "3ª A", "num": 34, "qtd": 3, "direito": 4}, {"id": "3A-37", "nome": "YAGO FERNANDES DA GAMA", "turma": "3ª A", "num": 37, "qtd": 4, "direito": 4}, {"id": "3A-38", "nome": "YECHONAN GLADSON BOAS DE HOLANDA", "turma": "3ª A", "num": 38, "qtd": 4, "direito": 4}, {"id": "3A-39", "nome": "VITOR AMÉRICO DA SILVA", "turma": "3ª A", "num": 39, "qtd": 4, "direito": 4}, {"id": "3B-01", "nome": "ANNA GABRIELLY VIEIRA DA SILVA", "turma": "3ª B", "num": 1, "qtd": 3, "direito": 4}, {"id": "3B-02", "nome": "ANNA JULIA ARAUJO DA ROCHA", "turma": "3ª B", "num": 2, "qtd": 7, "direito": 4}, {"id": "3B-03", "nome": "BRENO RAMOS NUNES DA SILVA", "turma": "3ª B", "num": 3, "qtd": 4, "direito": 4}, {"id": "3B-04", "nome": "ERIC PALETTI", "turma": "3ª B", "num": 4, "qtd": 5, "direito": 4}, {"id": "3B-05", "nome": "HELOISA CAVALCANTE DE AZEVEDO", "turma": "3ª B", "num": 5, "qtd": 4, "direito": 4}, {"id": "3B-06", "nome": "ISAAC ALEXANDRE ARAÚJO CARVALHO", "turma": "3ª B", "num": 6, "qtd": 4, "direito": 4}, {"id": "3B-07", "nome": "ISABELA THEODORO MIYABARA", "turma": "3ª B", "num": 7, "qtd": 4, "direito": 4}, {"id": "3B-08", "nome": "JENNIFER VICTORIA DOS SANTOS", "turma": "3ª B", "num": 8, "qtd": 4, "direito": 4}, {"id": "3B-09", "nome": "JENNIFER XAVIER GOMES DE ABREU", "turma": "3ª B", "num": 9, "qtd": 4, "direito": 4}, {"id": "3B-10", "nome": "JOÃO PEDRO SEGANTINI RUSSO", "turma": "3ª B", "num": 10, "qtd": 4, "direito": 4}, {"id": "3B-11", "nome": "JOSÉ SÉRGIO DE VASCONCELOS AUGUSTO", "turma": "3ª B", "num": 11, "qtd": 4, "direito": 4}, {"id": "3B-12", "nome": "LÍVIA SOUZA DE ALMEIDA", "turma": "3ª B", "num": 12, "qtd": 4, "direito": 4}, {"id": "3B-13", "nome": "LORENA NEVES CUSTÓDIO", "turma": "3ª B", "num": 13, "qtd": 4, "direito": 4}, {"id": "3B-15", "nome": "LUCAS DOS SANTOS BARCELOS", "turma": "3ª B", "num": 15, "qtd": 4, "direito": 4}, {"id": "3B-16", "nome": "MANUELA DE SOUZA MONTEIRO", "turma": "3ª B", "num": 16, "qtd": 7, "direito": 4}, {"id": "3B-18", "nome": "MIGUEL PAZ ALVES DOS SANTOS", "turma": "3ª B", "num": 18, "qtd": 3, "direito": 4}, {"id": "3B-19", "nome": "NATHANIELL NÓBREGA CALAZANS", "turma": "3ª B", "num": 19, "qtd": 4, "direito": 4}, {"id": "3B-20", "nome": "NICOLLAS DA SILVA VIEIRA", "turma": "3ª B", "num": 20, "qtd": 4, "direito": 4}, {"id": "3B-22", "nome": "PABLO NASCIMENTO DA SILVA", "turma": "3ª B", "num": 22, "qtd": 4, "direito": 4}, {"id": "3B-23", "nome": "POLYANA ALVES DE ANDRADE", "turma": "3ª B", "num": 23, "qtd": 4, "direito": 4}, {"id": "3B-24", "nome": "RAISSA SOUZA ARAUJO", "turma": "3ª B", "num": 24, "qtd": 3, "direito": 4}, {"id": "3B-26", "nome": "VITÓRIA GABRIELLE DE OLIVEIRA", "turma": "3ª B", "num": 26, "qtd": 4, "direito": 4}, {"id": "3C-02", "nome": "ALEXANDRE CARVALHO SANTOS", "turma": "3ª C", "num": 2, "qtd": 4, "direito": 4}, {"id": "3C-03", "nome": "ALISSON ROBERTO DA CUNHA PIMENTA", "turma": "3ª C", "num": 3, "qtd": 4, "direito": 4}, {"id": "3C-05", "nome": "ANA CLARA OLIVA DA SILVA", "turma": "3ª C", "num": 5, "qtd": 7, "direito": 4}, {"id": "3C-07", "nome": "ANNA CLARA RINALDI LIMA", "turma": "3ª C", "num": 7, "qtd": 3, "direito": 4}, {"id": "3C-08", "nome": "AUGUSTO RODRIGUES SOUZA", "turma": "3ª C", "num": 8, "qtd": 4, "direito": 4}, {"id": "3C-09", "nome": "BEATRIZ SOUZA DE OLIVEIRA", "turma": "3ª C", "num": 9, "qtd": 2, "direito": 4}, {"id": "3C-10", "nome": "BRAYAN ANDRÉS PÉREZ GARCÍA", "turma": "3ª C", "num": 10, "qtd": 3, "direito": 4}, {"id": "3C-11", "nome": "DANIEL DE ARAÚJO MATHEUS", "turma": "3ª C", "num": 11, "qtd": 5, "direito": 4}, {"id": "3C-12", "nome": "DAYANIS CARIDAD PERNAS TORRES", "turma": "3ª C", "num": 12, "qtd": 5, "direito": 4}, {"id": "3C-13", "nome": "DÉRECK PELUSO GOMES", "turma": "3ª C", "num": 13, "qtd": 4, "direito": 4}, {"id": "3C-15", "nome": "GABRIEL DE ARAUJO RABELLO", "turma": "3ª C", "num": 15, "qtd": 4, "direito": 4}, {"id": "3C-16", "nome": "GIOVANNA LUCIO VIEIRA", "turma": "3ª C", "num": 16, "qtd": 2, "direito": 4}, {"id": "3C-18", "nome": "GUSTAVO HENRIQUE SÃO ROQUE PACHECO", "turma": "3ª C", "num": 18, "qtd": 4, "direito": 4}, {"id": "3C-19", "nome": "IAN RENATO DOS SANTOS DE FREITAS", "turma": "3ª C", "num": 19, "qtd": 4, "direito": 4}, {"id": "3C-20", "nome": "IGOR AUGUSTO PRUDENCIO DEL VALLE", "turma": "3ª C", "num": 20, "qtd": 3, "direito": 4}, {"id": "3C-21", "nome": "ISABELLA PINHEIRO DA SILVA", "turma": "3ª C", "num": 21, "qtd": 8, "direito": 4}, {"id": "3C-22", "nome": "ISABELLY CORDEIRO DA SILVA", "turma": "3ª C", "num": 22, "qtd": 6, "direito": 4}, {"id": "3C-23", "nome": "ISABELLY DEL PASSO SILVA", "turma": "3ª C", "num": 23, "qtd": 4, "direito": 4}, {"id": "3C-25", "nome": "KARINA ROSARIO JEAN", "turma": "3ª C", "num": 25, "qtd": 4, "direito": 4}, {"id": "3C-26", "nome": "LAVÍNIA GODOY BENTO", "turma": "3ª C", "num": 26, "qtd": 2, "direito": 4}, {"id": "3C-27", "nome": "LETÍCIA SANT'ANA DE CARVALHO", "turma": "3ª C", "num": 27, "qtd": 6, "direito": 4}, {"id": "3C-28", "nome": "LUCAS ALVES DE LACERDA", "turma": "3ª C", "num": 28, "qtd": 4, "direito": 4}, {"id": "3C-29", "nome": "LUCAS RODRIGUES", "turma": "3ª C", "num": 29, "qtd": 2, "direito": 4}, {"id": "3C-30", "nome": "LUÍS FELIPE DE MELLO SEPULCHRO", "turma": "3ª C", "num": 30, "qtd": 3, "direito": 4}, {"id": "3C-31", "nome": "MARIA EDUARDA MIAN FAUSTINO", "turma": "3ª C", "num": 31, "qtd": 4, "direito": 4}, {"id": "3C-34", "nome": "BYLLIE TREVIS DOS SANTOS", "turma": "3ª C", "num": 34, "qtd": 3, "direito": 4}, {"id": "3C-35", "nome": "RAYELLY VICTÓRIA AZEVÊDO ROSSI", "turma": "3ª C", "num": 35, "qtd": 4, "direito": 4}, {"id": "3C-38", "nome": "TAYLLA CAROLINA BRITO NARCIZO", "turma": "3ª C", "num": 38, "qtd": 4, "direito": 4}, {"id": "3C-39", "nome": "ALEX DANIEL DELBON ROSA", "turma": "3ª C", "num": 39, "qtd": 4, "direito": 4}];
+/* compatibilidade: iPhones/Androids antigos sem <dialog> */
+document.querySelectorAll('dialog').forEach(d=>{if(typeof d.showModal!=='function'){d.classList.add('fb');d.showModal=()=>d.setAttribute('open','');d.close=()=>{if(d.hasAttribute('open')){d.removeAttribute('open');d.dispatchEvent(new Event('close'))}}}});
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const norm=s=>String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().trim();
@@ -227,7 +241,7 @@ function renderList(){
  const soma=r.reduce((s,a)=>s+a.qtd,0);
  $('#count').innerHTML=`<b>${r.length}</b> ${r.length===1?'aluno':'alunos'} · <b>${soma}</b> convites`;
  $('#list').innerHTML=r.map(a=>{const[s,c]=sit(a);return`<li class="stub${a.id===flashId?' flash':''}" data-id="${esc(a.id)}"><div><div class="nm">${hi(a.nome)}</div><div class="meta"><span class="pill ${pcls(a.turma)}">${esc(a.turma)}</span>${s?`<span class="tag ${c}">${s}</span>`:''}<button class="edit" data-edit aria-label="Editar ou comentar ${esc(a.nome)}">✎ Editar</button></div>${a.obs?`<div class="obs">${esc(a.obs)}</div>`:''}</div>
- <div class="qty"><button data-d="-1" aria-label="Tirar um convite de ${esc(a.nome)}" ${canWrite&&a.qtd>0?'':'disabled'}>−</button><div class="num"><input data-q inputmode="numeric" value="${a.qtd}" aria-label="Convites de ${esc(a.nome)}" ${canWrite?'':'readonly'}><span>${a.qtd===1?'convite':'convites'}</span></div><button class="mais" data-d="1" aria-label="Dar mais um convite para ${esc(a.nome)}" ${canWrite?'':'disabled'}>+</button></div></li>`}).join('');
+ <div class="qty"><button data-d="-1" aria-label="Tirar um convite de ${esc(a.nome)}" ${canWrite&&a.qtd>0?'':'disabled'}>−</button><div class="num"><input data-q inputmode="numeric" pattern="[0-9]*" value="${a.qtd}" aria-label="Convites de ${esc(a.nome)}" ${canWrite?'':'readonly'}><span>${a.qtd===1?'convite':'convites'}</span></div><button class="mais" data-d="1" aria-label="Dar mais um convite para ${esc(a.nome)}" ${canWrite?'':'disabled'}>+</button></div></li>`}).join('');
  flashId=null;
 }
 function render(){renderTurmas();renderList();if($('#dlg').open)renderDlg()}
@@ -343,6 +357,15 @@ $('#doRest').onclick=async()=>{const m=$('#restMsg');m.className='msg bad';
   i++;m.textContent=`Restaurando… ${i} de ${L.length}`}
  await addHist({tipo:'restauracao',n:L.length});save();render();m.textContent=`Pronto: ${L.length} alunos restaurados.`};
 
+/* ---------- app no celular ---------- */
+const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+const ios=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+if(ios&&!standalone)$('#dicaIos').hidden=false;
+let pedidoInstalar=null;
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();pedidoInstalar=e;if(!standalone)$('#instalar').hidden=false});
+$('#instalar').onclick=async()=>{if(!pedidoInstalar)return;pedidoInstalar.prompt();try{await pedidoInstalar.userChoice}catch(e){}pedidoInstalar=null;$('#instalar').hidden=true};
+addEventListener('appinstalled',()=>{$('#instalar').hidden=true;toast('App instalado! Procure o ícone “Convites” na tela do celular.')});
 /* ---------- inicialização ---------- */
 const lerDoc=(id,x)=>({id,nome:String(x?.nome||''),turma:String(x?.turma||''),num:+x?.num||0,qtd:+x?.qtd||0,direito:Number.isFinite(+x?.direito)?+x.direito:4,obs:String(x?.obs||'')});
 function carregarScript(src){return new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=no;document.head.appendChild(s)})}
@@ -350,6 +373,8 @@ loadCache();
 const cfg=window.FIREBASE_CONFIG;
 if(!alunos.size&&!(cfg&&cfg.databaseURL)){SEED.forEach(a=>alunos.set(a.id,{...a}));save()}
 online=true;render();renderSug();okStatus();
+if(cfg===undefined)setStatus('err','O arquivo config.js está com erro de digitação · confira se começa com window.FIREBASE_CONFIG =');
+else if(cfg&&!cfg.databaseURL)setStatus('err','Falta o databaseURL no config.js · copie o endereço do Realtime Database');
 (async()=>{
  if(!(cfg&&cfg.databaseURL))return;
  setStatus('load',alunos.size?'Conectando…':'Carregando…');
